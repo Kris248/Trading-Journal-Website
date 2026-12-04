@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Journal — Weekly Reports & Monthly Booster</title>
+<style>
+:root{
+ --bg:#0b1020;--surface:#111a2b;--surface2:#162239;--surface3:#0d1728;--text:#eef3ff;--muted:#93a1ba;
+ --line:#273650;--accent:#7da7ff;--accent-soft:#20365a;--green:#33c795;--green-bg:#123a31;--red:#ff7185;--red-bg:#40222d;
+ --amber:#f3c36b;--shadow:0 16px 44px #0003;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a2a49 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+body.light{--bg:#f2f5fb;--surface:#fff;--surface2:#f6f8fc;--surface3:#f8faff;--text:#172238;--muted:#697891;--line:#dce3ef;--accent:#3669c9;--accent-soft:#e9f0ff;--green:#13865f;--green-bg:#e6f7ef;--red:#cb435b;--red-bg:#fff0f2;--amber:#9a6814;--shadow:0 12px 32px #21324a12;background:radial-gradient(ellipse at 50% -20%,#dfe9fc 0,transparent 50%),var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1240px;margin:0 auto;padding:26px 22px 42px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4c82e8,#2ac193);display:grid;place-items:center;color:white;font-weight:900;font-size:18px;box-shadow:0 8px 22px #3678c333}
+.brand h1{font-size:19px;line-height:1.1;margin:0;letter-spacing:-.35px}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);padding:9px 12px;font-size:12px;font-weight:750;transition:.15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}
+.eyebrow{color:var(--accent);font-size:10px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}
+.heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 15px;flex-wrap:wrap}
+h2{font-size:21px;letter-spacing:-.45px;margin:4px 0 0}.muted{color:var(--muted)}
+.grid{display:grid;gap:13px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.metric{padding:16px 17px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:-25px;top:-28px;background:var(--accent-soft);opacity:.65}
+.metric-label{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.5px;text-transform:uppercase}
+.metric-value{font-size:25px;font-weight:850;letter-spacing:-.8px;margin-top:7px;font-variant-numeric:tabular-nums}
+.metric-foot{font-size:11px;color:var(--muted);margin-top:3px}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.main-grid{grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);align-items:start}
+.cal-panel{padding:18px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+.month-title{font-size:19px;font-weight:850;letter-spacing:-.35px}
+.nav{display:flex;gap:7px;align-items:center}.icon-btn{width:35px;height:35px;padding:0;font-size:18px;display:grid;place-items:center}
+.weekday-head,.day-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.weekday-head div{text-align:center;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:850;padding:5px 0 8px}
+.week-row{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:var(--surface3);transition:border-color .15s,box-shadow .15s}
+.week-row.profitable{border:2px solid var(--green);padding:7px;box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 10%,transparent)}
+.week-row.unprofitable{border-color:color-mix(in srgb,var(--red) 48%,var(--line))}
+.week-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 2px 7px;font-size:10px;color:var(--muted);flex-wrap:wrap}
+.week-meta strong{font-weight:800;color:var(--text)}.week-result{font-variant-numeric:tabular-nums;font-weight:800}
+.day{min-height:82px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:8px 7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-width:0;transition:.14s}
+.day:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.day:disabled{opacity:.22;cursor:default;background:transparent;border-style:dashed}
+.day.today{outline:2px solid var(--accent);outline-offset:1px}
+.day.profit{background:var(--green-bg);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.day.loss{background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 43%,var(--line))}
+.day-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.day-num{font-weight:850;font-size:13px}.day-mark{font-size:13px;font-weight:900}
+.day-pnl{font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-count{font-size:10px;color:var(--muted);white-space:nowrap}
+.calendar-foot{display:flex;gap:13px;flex-wrap:wrap;margin-top:13px;font-size:10px;color:var(--muted)}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--muted)}.legend-dot.g{background:var(--green)}.legend-dot.r{background:var(--red)}.legend-dot.b{background:var(--accent)}
+.side-stack{display:grid;gap:13px}
+.section-title{font-size:14px;font-weight:850;margin:0}.section-sub{font-size:11px;color:var(--muted);margin:4px 0 13px}
+.month-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mini{background:var(--surface3);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}
+.mini span{display:block;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.35px}
+.mini strong{display:block;margin-top:4px;font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.breakdown{width:100%;border-collapse:collapse;font-size:12px}
+.breakdown td{padding:8px 0;border-bottom:1px solid var(--line)}.breakdown tr:last-child td{border:0}.breakdown td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.previous-card{background:linear-gradient(145deg,var(--surface),var(--surface2))}
+.previous-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{border-radius:99px;padding:4px 8px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:850}
+.empty-state{color:var(--muted);font-size:12px;padding:8px 0}
+.note-line{font-size:10px;color:var(--muted);margin-top:13px}
+.footer{margin-top:16px;color:var(--muted);font-size:10px;text-align:center}
+.dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--surface);color:var(--text);width:min(760px,calc(100% - 22px));max-height:90vh;box-shadow:0 25px 90px #0008}
+.dialog::backdrop{background:#050a15bb;backdrop-filter:blur(4px)}
+.dialog-inner{padding:20px;overflow:auto;max-height:90vh}
+.dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+.dialog-head h2{font-size:19px;margin:0}.close{width:32px;height:32px;padding:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}
+.field label{font-size:11px;color:var(--muted);font-weight:750}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface3);color:var(--text);padding:9px 10px;outline:none}
+.field textarea{min-height:76px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field small{font-size:10px;color:var(--muted)}
+.checkrow{display:flex;align-items:center;gap:9px;color:var(--text);font-size:12px}.checkrow input{accent-color:var(--accent);width:15px;height:15px}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:13px;flex-wrap:wrap}
+.trade-list{display:grid;gap:8px;margin:12px 0 17px}
+.trade-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface3);border-radius:11px;padding:10px}
+.trade-main{min-width:0}.trade-name{font-weight:850;font-size:12px}.trade-detail{font-size:10px;color:var(--muted);margin-top:2px}
+.trade-end{display:flex;align-items:center;gap:8px;flex-shrink:0}.trade-pnl{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
+.trade-tools{display:flex;gap:5px}.tiny-btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:7px;padding:5px 7px;font-size:10px}
+.divider{height:1px;background:var(--line);margin:17px 0}
+.screenshots{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.shot{width:100px;position:relative}.shot img{width:100px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:pointer}.shot-name{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.shot-remove{position:absolute;right:4px;top:4px;border:0;border-radius:50%;background:#111b;color:#fff;width:20px;height:20px;padding:0;line-height:20px}
+.image-dialog{width:min(1000px,calc(100% - 20px))}.image-dialog img{max-width:100%;max-height:75vh;display:block;margin:auto;border-radius:9px}
+.settings-note{font-size:11px;color:var(--muted);margin:12px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;z-index:20;display:none}
+
+.report-suite{margin-top:15px}.report-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.report-block{margin-top:18px}.report-block h3{font-size:14px;margin:0 0 4px}.report-block p{font-size:10px;color:var(--muted);margin:0 0 10px}
+.report-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.report-card{background:var(--surface3);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.report-card span{display:block;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.35px}.report-card strong{display:block;font-size:17px;font-weight:850;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}.report-card small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.report-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}.report-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.report-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.report-table th,.report-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.report-table th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.45px;background:var(--surface2);font-weight:850}.report-table th:first-child,.report-table td:first-child{text-align:left}.report-table tr:last-child td{border-bottom:0}.report-table .positive{font-weight:850}.report-table .negative{font-weight:850}.report-empty{padding:14px;color:var(--muted);font-size:11px}
+.report-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.report-toolbar input{border:1px solid var(--line);border-radius:9px;background:var(--surface3);color:var(--text);padding:8px 10px;min-width:200px;outline:none}
+#equityCurve{width:100%;height:210px;display:block;background:var(--surface3);border:1px solid var(--line);border-radius:11px}
+.report-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:6px}
+@media(max-width:900px){.report-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.report-split{grid-template-columns:1fr}}
+@media(max-width:600px){.report-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.report-card{padding:10px}.report-card strong{font-size:15px}.report-toolbar input{width:100%;min-width:0}}
+
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.main-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.app{padding:17px 11px 30px}.topbar{align-items:flex-start}.actions{width:100%}.actions .btn{flex:1}.side-stack{grid-template-columns:1fr}.panel{padding:13px}.cal-panel{padding:12px}.weekday-head,.day-grid{gap:4px}.week-row{padding:6px;margin-bottom:6px}.week-row.profitable{padding:5px}.day{min-height:69px;padding:6px 4px;border-radius:8px}.day-pnl{font-size:10px}.day-count{font-size:9px}.day-num{font-size:12px}.week-meta{font-size:9px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.dialog-inner{padding:15px}.metric-value{font-size:22px}}
+
+.backup-strip{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-8px 0 22px;padding:14px 16px;border-color:color-mix(in srgb,var(--accent) 35%,var(--line));}
+.backup-strip h3{font-size:13px;margin:0 0 3px}.backup-strip p{font-size:11px;color:var(--muted);margin:0}.backup-strip .backup-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}.backup-state{font-size:11px;font-weight:800;margin-bottom:3px}.backup-state.warn{color:var(--amber)}.backup-state.good{color:var(--green)}
+@media(max-width:700px){.backup-strip{align-items:flex-start;flex-direction:column}.backup-strip .backup-actions{width:100%}.backup-strip .backup-actions .btn{flex:1}}
+
+/* Navigation views */
+.app-nav{display:flex;gap:7px;flex-wrap:wrap;padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 18px;box-shadow:var(--shadow)}
+.app-nav button{border:0;background:transparent;color:var(--muted);padding:9px 13px;border-radius:9px;font-size:12px;font-weight:800;white-space:nowrap}
+.app-nav button.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,var(--line))}
+.app-view{display:none}.app-view.active{display:block}
+.nav-view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.nav-view-head h2{margin:4px 0 0}
+.booster-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.booster-step{border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--surface2)}
+.booster-step .stepname{font-weight:850;margin-bottom:7px;font-size:12px}
+.booster-step .big{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.booster-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.booster-form-grid .field.full{grid-column:1/-1}
+.booster-form-grid .field input,.booster-form-grid .field select,.booster-form-grid .field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface3);color:var(--text);padding:9px 10px;outline:none}
+.booster-form-grid .field textarea{min-height:76px;resize:vertical}
+.formula{border:1px dashed var(--line);padding:12px;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6;margin-top:12px}
+.booster-callout{background:color-mix(in srgb,var(--amber) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 38%,var(--line));padding:12px 14px;border-radius:12px;margin-bottom:13px;font-size:12px}
+.booster-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.booster-history{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.booster-history table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.booster-history th,.booster-history td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+.booster-history th{color:var(--muted);font-size:9px;text-transform:uppercase;background:var(--surface2);letter-spacing:.4px}
+.booster-history th:first-child,.booster-history td:first-child{text-align:left}
+.booster-history tr:last-child td{border-bottom:0}
+.booster-status{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:850;background:var(--accent-soft);color:var(--accent)}
+.booster-status.pass{background:var(--green-bg);color:var(--green)}.booster-status.fail{background:var(--red-bg);color:var(--red)}
+.booster-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.booster-mini{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface3);min-width:0}
+.booster-mini span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800}
+.booster-mini strong{display:block;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.nav-empty{padding:18px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:900px){.booster-hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.app-nav{overflow-x:auto;flex-wrap:nowrap}.app-nav button{flex:0 0 auto}.booster-form-grid{grid-template-columns:1fr}.booster-form-grid .field.full{grid-column:auto}.booster-hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="brand"><div class="brand-mark">TJ</div><div><h1>Trading Journal</h1><p>Manual journal · Weekly reports · Monthly Booster · Full recovery backup</p></div></div>
+  <div class="actions">
+   <button class="btn" id="themeBtn">☀ Light theme</button>
+   <button class="btn" id="settingsBtn">⚙ Settings</button>
+   <button class="btn" id="csvBtn">Trades CSV</button>
+   <button class="btn primary" id="backupBtn">↓ Full Backup</button>
+   <button class="btn" id="importBtn">Restore Backup</button><input id="importFile" type="file" accept="application/json,.json,.tjbackup,application/gzip" hidden>
+  </div>
+ </header>
+ <nav class="app-nav" id="appNav" aria-label="Journal sections">
+  <button class="active" data-view="dashboard">▦ Dashboard</button>
+  <button data-view="calendar">▦ Calendar</button>
+  <button data-view="trades">☷ Trade Log</button>
+  <button data-view="reports">▤ Reports</button>
+  <button data-view="booster">↗ Monthly Booster</button>
+  <button data-view="backup">⬇ Backup &amp; Restore</button>
+ </nav>
+ <section class="app-view" id="view-backup">
+ <div class="nav-view-head"><div><div class="eyebrow">Data protection</div><h2>Backup &amp; Restore</h2></div></div>
+ <section class="panel backup-strip" aria-label="Backup and recovery status">
+  <div>
+   <h3>Data safety &amp; recovery</h3>
+   <div id="backupState" class="backup-state warn">No full backup created yet</div>
+   <p id="backupDetails">Your journal is stored in this browser. Full Backup includes trades, daily reviews, settings and every chart screenshot.</p>
+   <p id="storageDetails" style="margin-top:4px">For an off-device copy, save the backup file in a Google Drive or OneDrive synced folder.</p>
+  </div>
+  <div class="backup-actions">
+   <button class="btn primary" id="backupBtnPanel">Create Full Backup</button>
+   <button class="btn" id="importBtnPanel">Restore from File</button>
+  </div>
+ </section>
+ <div class="panel" style="margin-top:13px"><h3 class="section-title">Backup checklist</h3><p class="section-sub">Keep at least two dated Full Backup files outside this computer. A CSV does not include screenshots or daily reviews. Full Backup includes your complete journal and all Monthly Booster records.</p><div class="month-stats"><div class="mini"><span>Trades</span><strong id="backupTradeCount">0</strong></div><div class="mini"><span>Booster months</span><strong id="backupBoosterCount">0</strong></div><div class="mini"><span>Daily reviews</span><strong id="backupDayCount">0</strong></div><div class="mini"><span>Screenshots</span><strong id="backupShotCount">0</strong></div></div></div>
+ </section>
+ <section class="app-view active" id="view-dashboard">
+ <div class="heading-row">
+  <div><div class="eyebrow">Performance overview</div><h2>Dashboard</h2></div>
+  <div class="muted" style="font-size:11px" id="dateStamp"></div>
+ </div>
+ <section class="grid metrics">
+  <div class="panel metric"><div class="metric-label">Current balance</div><div class="metric-value" id="equity">$100.00</div><div class="metric-foot" id="equityFoot">Initial capital + master P&L + Booster net</div></div>
+  <div class="panel metric"><div class="metric-label">This month · net P&L</div><div class="metric-value" id="monthPnl">$0.00</div><div class="metric-foot" id="monthReturn">0.00% return</div></div>
+  <div class="panel metric"><div class="metric-label">Win rate · this month</div><div class="metric-value" id="monthWinrate">—</div><div class="metric-foot" id="monthWL">0 wins · 0 losses</div></div>
+  <div class="panel metric"><div class="metric-label">Trades · this month</div><div class="metric-value" id="monthTrades">0</div><div class="metric-foot" id="monthBE">0 break-even</div></div>
+ </section>
+  <div class="panel" style="margin-top:13px"><div class="subhead"><div><h3 class="section-title">Master + Booster snapshot</h3><div class="section-sub">The booster seed is treated as a transfer. Combined P&amp;L adds only the booster net result, not the original seed.</div></div><button class="btn" type="button" data-go="booster">Open Monthly Booster →</button></div><div id="dashboardCombined" class="month-stats"></div></div>
+ </section>
+ <section class="app-view" id="view-calendar">
+ <div class="nav-view-head"><div><div class="eyebrow">Trading days · Monday to Friday</div><h2>Trading Calendar</h2></div><div class="muted" style="font-size:11px">Green weekly border = profitable week</div></div>
+ <section class="grid main-grid">
+  <div class="panel cal-panel">
+   <div class="cal-head">
+    <div><div class="eyebrow">Trading days only · Monday to Friday</div><div class="month-title" id="monthTitle">December 2026</div></div>
+    <div class="nav"><button class="btn icon-btn" id="prevMonth" aria-label="Previous month">‹</button><button class="btn icon-btn" id="nextMonth" aria-label="Next month">›</button><button class="btn" id="thisMonth">Today</button></div>
+   </div>
+   <div class="weekday-head"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div></div>
+   <div id="calendar"></div>
+   <div class="calendar-foot"><span><i class="legend-dot g"></i>Profitable day</span><span><i class="legend-dot r"></i>Loss day</span><span><i class="legend-dot b"></i>Today</span><span>Green weekly border = profitable week</span></div>
+  </div>
+  <aside class="side-stack">
+   <section class="panel">
+    <div class="subhead"><div><h3 class="section-title">Monthly report</h3><div class="section-sub" id="reportMonth">December 2026</div></div><span class="pill">Selected month</span></div>
+    <div class="month-stats">
+     <div class="mini"><span>Wins</span><strong class="positive" id="mWins">0</strong></div>
+     <div class="mini"><span>Losses</span><strong class="negative" id="mLosses">0</strong></div>
+     <div class="mini"><span>Accuracy</span><strong id="mAccuracy">—</strong></div>
+     <div class="mini"><span>Total trades</span><strong id="mTotal">0</strong></div>
+     <div class="mini"><span>Master gross profit</span><strong class="positive" id="mGrossProfit">$0.00</strong></div>
+     <div class="mini"><span>Master gross loss</span><strong class="negative" id="mGrossLoss">$0.00</strong></div>
+    </div>
+    <div class="divider"></div>
+    <table class="breakdown">
+     <tr><td>Opening capital</td><td id="mOpen">$100.00</td></tr>
+     <tr><td>Master trade P&amp;L</td><td id="mMasterNet">$0.00</td></tr>
+     <tr><td>Booster net P&amp;L</td><td id="mBoosterNet">$0.00</td></tr>
+     <tr><td>Combined net P&amp;L</td><td id="mNet">$0.00</td></tr>
+     <tr><td>Closing capital</td><td id="mClose">$100.00</td></tr>
+     <tr><td>Average master win</td><td id="mAvgWin">$0.00</td></tr>
+     <tr><td>Average master loss</td><td id="mAvgLoss">$0.00</td></tr>
+     <tr><td>Master trade PF</td><td id="mPF">—</td></tr>
+     <tr><td>Largest drawdown</td><td id="mDD">$0.00</td></tr>
+    </table>
+   </section>
+   <section class="panel previous-card">
+    <div class="previous-top"><div><h3 class="section-title">Previous month</h3><div class="section-sub" id="prevMonthName">November 2026</div></div><span class="pill">Comparison</span></div>
+    <div class="month-stats">
+     <div class="mini"><span>Net P&L</span><strong id="pNet">$0.00</strong></div>
+     <div class="mini"><span>Win rate</span><strong id="pAccuracy">—</strong></div>
+     <div class="mini"><span>Wins / Losses</span><strong id="pWL">0 / 0</strong></div>
+     <div class="mini"><span>Trades</span><strong id="pTrades">0</strong></div>
+    </div>
+    <div class="note-line">This panel always shows the month immediately before the selected month.</div>
+   </section>
+  </aside>
+ </section>
+ </section>
+
+ <section class="app-view" id="view-reports">
+ <div class="nav-view-head"><div><div class="eyebrow">Deep performance analysis</div><h2>Weekly · Monthly · Overall Reports</h2></div><span class="pill">Auto-calculated</span></div>
+ <section class="panel report-suite">
+  <div class="report-intro">
+   <div><div class="eyebrow">Deep performance analysis</div><h2>Weekly · Monthly · Overall Reports</h2><div class="section-sub" id="reportScope">All calculations use the trades you enter manually.</div></div>
+   <span class="pill">Auto-calculated from journal entries</span>
+  </div>
+  <div class="report-block" style="margin-top:0">
+   <h3>Overall performance</h3><p>Full journal history, from your first recorded trade to the latest entry.</p>
+   <div class="report-cards" id="overallCards"></div>
+  </div>
+  <div class="report-split">
+   <section class="report-block"><h3>Weekly report</h3><p id="weeklyCaption">Full Monday–Friday trading weeks intersecting the selected calendar month.</p><div id="weeklyReport" class="report-table-wrap"></div></section>
+   <section class="report-block"><h3>Instrument performance</h3><p>Compare the symbols and markets you trade.</p><div id="instrumentReport" class="report-table-wrap"></div></section>
+  </div>
+  <div class="report-split">
+   <section class="report-block"><h3>Strategy / setup performance</h3><p>Find which setups produce your best results.</p><div id="setupReport" class="report-table-wrap"></div></section>
+   <section class="report-block"><h3>Session performance</h3><p>Compare Asia, London, New York and overlap sessions.</p><div id="sessionReport" class="report-table-wrap"></div></section>
+  </div>
+  <div class="report-split">
+   <section class="report-block"><h3>Direction performance</h3><p>Compare long and short trades.</p><div id="directionReport" class="report-table-wrap"></div></section>
+   <section class="report-block"><h3>Weekday performance</h3><p>Identify the days that tend to work best for your trading.</p><div id="weekdayReport" class="report-table-wrap"></div></section>
+  </div>
+  <div class="report-block"><h3>Monthly history</h3><p>Every month with recorded trades, including opening balance, closing balance, return and profit factor.</p><div id="monthlyHistory" class="report-table-wrap"></div></div>
+  <div class="report-block"><h3>Equity curve</h3><p>Balance progression = initial capital + recorded master trades + Booster net. Deposits and withdrawals are not tracked separately.</p><canvas id="equityCurve" width="1100" height="230" aria-label="Trading account equity curve"></canvas><div class="report-legend"><span id="curveStart">Starting balance</span><span id="curveEnd">Current balance</span></div></div>
+  <div class="report-block"><h3>Monthly combined result</h3><p>Regular trades plus Booster net P&amp;L. Booster seed is a transfer and is not counted twice.</p><div id="boosterMonthlyReport" class="report-table-wrap"></div></div>
+ </section>
+
+ </section>
+ <section class="app-view" id="view-trades">
+  <div class="nav-view-head"><div><div class="eyebrow">Manual trade records</div><h2>Trade Log</h2><div class="section-sub">Search and review all your recorded trades. Edit detailed records from the trading calendar.</div></div><button class="btn" id="tradesCsvBtn">Export Trades CSV</button></div>
+  <section class="panel"><div class="report-intro"><div><h3>All recorded trades</h3><p>Showing the latest 100 matching trades.</p></div><div class="report-toolbar"><input type="search" id="tradeSearch" placeholder="Search pair, setup, session, note…" aria-label="Search trades"></div></div><div id="tradeLog" class="report-table-wrap"></div></section>
+ </section>
+ <section class="app-view" id="view-booster">
+  <div class="nav-view-head"><div><div class="eyebrow">Separate monthly streak tracker</div><h2>Monthly Booster</h2></div><span class="pill">One attempt per month · Two steps maximum</span></div>
+  <div class="booster-callout"><b>Booster is separate from the regular-trade calendar.</b> Enter only one monthly streak. Step 1 risks the full seed pool; Step 2 is unlocked only after Step 1 wins and risks the full updated pool. The seed is treated as a transfer, so only Booster net P&amp;L is added to combined performance. A full-risk loss can wipe out the pool.</div>
+  <div class="booster-hero" id="boosterKpis"></div>
+  <div class="grid main-grid">
+   <section class="panel">
+    <div class="subhead"><div><h3 class="section-title">Monthly Booster Entry</h3><div class="section-sub">One saved slot per calendar month</div></div><span class="booster-status" id="boosterSlotStatus">Monthly slot available</span></div>
+    <form id="boosterForm">
+     <div class="booster-form-grid">
+      <div class="field"><label for="bMonth">Booster month</label><input type="month" id="bMonth" required></div>
+      <div class="field"><label for="bSeed">Starting pool / seed</label><input type="number" id="bSeed" min="0" step="0.01" placeholder="45" required></div>
+      <div class="field"><label for="bSource">Seed source</label><select id="bSource"><option value="Master profit transfer">Master profit transfer</option><option value="External capital">External capital</option><option value="Other">Other</option></select></div>
+      <div class="field"><label for="bFees">Fees / costs</label><input type="number" id="bFees" step="0.01" value="0"></div>
+      <div class="field"><label for="bS1Plan">Step 1 planned RR (1:R)</label><input type="number" id="bS1Plan" min="0.01" step="0.01" value="1.3" required></div>
+      <div class="field"><label for="bS1Outcome">Step 1 result</label><select id="bS1Outcome"><option value="Pending">Pending / not traded</option><option value="Win">Win</option><option value="Loss">Loss — full pool lost</option><option value="Break-even">Break-even</option></select></div>
+      <div class="field"><label for="bS1Actual">Step 1 actual RR (win only)</label><input type="number" id="bS1Actual" min="0" step="0.01" value="1.3"></div>
+      <div class="field"><label for="bS1Symbol">Step 1 instrument</label><input id="bS1Symbol" placeholder="SPX / XAUUSD"></div>
+      <div class="field"><label for="bS2Plan">Step 2 planned RR (1:R)</label><input type="number" id="bS2Plan" min="0.01" step="0.01" value="1.3"></div>
+      <div class="field"><label for="bS2Outcome">Step 2 result</label><select id="bS2Outcome"><option value="Pending">Pending / not traded</option><option value="Win">Win</option><option value="Loss">Loss — full pool lost</option><option value="Break-even">Break-even</option></select></div>
+      <div class="field"><label for="bS2Actual">Step 2 actual RR (win only)</label><input type="number" id="bS2Actual" min="0" step="0.01" value="1.3"></div>
+      <div class="field"><label for="bS2Symbol">Step 2 instrument</label><input id="bS2Symbol" placeholder="SPX / XAUUSD"></div>
+      <div class="field full"><label for="bNotes">Booster analysis / review</label><textarea id="bNotes" placeholder="Reason for attempt, conditions, execution, mistake, lesson..."></textarea></div>
+     </div>
+     <div class="formula" id="boosterCalc">Enter the seed and results to preview both compounding steps.</div>
+     <div class="booster-toolbar"><button type="submit" class="btn primary">Save / Update This Month</button><button type="button" class="btn" id="clearBoosterForm">Clear Form</button><button type="button" class="btn" id="exportBoosterCsv">Export Booster CSV</button></div>
+     <p class="note-line">Only one record is allowed per month. Saving again updates that month’s existing slot. Step 2 is locked unless Step 1 is a win.</p>
+    </form>
+   </section>
+   <aside class="side-stack">
+    <section class="panel"><h3 class="section-title">Live compounding preview</h3><div class="section-sub">Full-balance risk on each step</div><div id="boosterLive"></div><div class="formula"><b>Formula:</b> Winning step final pool = current pool × (1 + actual RR). At 1:1.3, each win multiplies the pool by 2.3. Two consecutive wins multiply it by 5.29 before fees. A full-risk loss reduces that pool to zero.</div></section>
+    <section class="panel"><h3 class="section-title">Capital accounting</h3><p class="section-sub">Seed is not profit. Combined P&amp;L = regular master-trade P&amp;L + Booster net P&amp;L (final pool − seed − fees).</p><div id="boosterAccounting" class="booster-mini-grid"></div></section>
+   </aside>
+  </div>
+  <section class="panel" style="margin-top:14px"><div class="subhead"><div><h3 class="section-title">Booster history · one slot per month</h3><div class="section-sub">Each month has at most one two-step streak.</div></div></div><div id="boosterTable" class="booster-history"></div></section>
+ </section>
+
+ <div class="footer">Local-first storage: this file does not sync data between devices. Full Backup includes all trades, daily reviews, screenshots, settings and Monthly Booster records. Combined capital = initial capital + regular trade P&amp;L + Booster net P&amp;L. Do not manually deduct the same Booster loss twice.</div>
+</div>
+
+<dialog class="dialog" id="dayDialog">
+ <div class="dialog-inner">
+  <div class="dialog-head"><div><div class="eyebrow">Daily journal</div><h2 id="dayTitle">Trading day</h2><div class="section-sub" id="daySub">Add trades, notes and chart screenshots for this day.</div></div><button class="btn close" id="closeDay">✕</button></div>
+  <div class="subhead"><h3 class="section-title">Trades for this day</h3><button class="btn primary" id="newTradeBtn">＋ Add trade</button></div>
+  <div class="trade-list" id="tradeList"></div>
+  <div id="tradeFormWrap" hidden>
+   <div class="divider"></div><h3 class="section-title" id="tradeFormTitle">New trade</h3>
+   <form id="tradeForm">
+    <div class="form-grid" style="margin-top:12px">
+     <div class="field"><label for="tSymbol">Instrument / pair</label><input id="tSymbol" placeholder="e.g. SPX, XAUUSD, USDCAD" required></div>
+     <div class="field"><label for="tSide">Direction</label><select id="tSide"><option>Buy / Long</option><option>Sell / Short</option></select></div>
+     <div class="field"><label for="tSetup">Setup / strategy</label><input id="tSetup" placeholder="e.g. Breakout, sweep, HMA"></div>
+     <div class="field"><label for="tResult">Trade result</label><select id="tResult"><option value="W">Win</option><option value="L">Loss</option><option value="BE">Break-even</option></select></div>
+     <div class="field"><label for="tEntry">Entry price</label><input id="tEntry" inputmode="decimal" placeholder="Optional"></div>
+     <div class="field"><label for="tExit">Exit price</label><input id="tExit" inputmode="decimal" placeholder="Optional"></div>
+     <div class="field"><label for="tSL">Stop loss</label><input id="tSL" inputmode="decimal" placeholder="Optional"></div>
+     <div class="field"><label for="tTP">Take profit</label><input id="tTP" inputmode="decimal" placeholder="Optional"></div>
+     <div class="field"><label for="tRisk">Risk amount</label><input id="tRisk" type="number" min="0" step="0.01" required></div>
+     <div class="field"><label for="tRR">Planned reward / risk</label><input id="tRR" type="number" min="0" step="0.01" required></div>
+     <div class="field"><label for="tPnl">Final net P&amp;L (copy from Exness)</label><input id="tPnl" type="number" step="0.01" required><small id="pnlHint">Copy the final net P&amp;L exactly as shown in Exness history. Realized R is calculated from P&amp;L ÷ risk.</small></div>
+     <div class="field"><label for="tSession">Session</label><select id="tSession"><option value="">Not set</option><option>Asia</option><option>London</option><option>New York</option><option>London / New York overlap</option><option>Other</option></select></div>
+     <div class="field"><label for="tVolume">Lot size / volume</label><input id="tVolume" type="number" min="0" step="any" placeholder="Optional"></div>
+     <div class="field"><label for="tRef">Exness order / position ID</label><input id="tRef" placeholder="Optional reference"></div>
+     <div class="field"><label for="tGrade">Execution grade</label><select id="tGrade"><option value="">Not rated</option><option>A — Followed plan</option><option>B — Minor deviation</option><option>C — Poor execution</option><option>D — Broke rules</option></select></div>
+     <div class="field"><label for="tMistake">Mistake / rule violation</label><select id="tMistake"><option value="">None / not recorded</option><option>Early entry</option><option>Late entry</option><option>Exited early</option><option>Moved stop loss</option><option>Overtrading</option><option>Revenge trade</option><option>Oversized risk</option><option>Ignored session rules</option><option>Ignored setup rules</option><option>Other</option></select></div>
+     <div class="field full"><label for="tNotes">Trade notes / what happened</label><textarea id="tNotes" placeholder="Why did you enter? Was the setup valid? What could be improved?"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="button" id="cancelTrade">Cancel</button><button class="btn primary" type="submit" id="saveTradeBtn">Save trade</button></div>
+   </form>
+  </div>
+  <div class="divider"></div>
+  <h3 class="section-title">Daily review</h3>
+  <div class="form-grid" style="margin-top:11px">
+   <div class="field"><label for="dMood">Mindset / emotional state</label><select id="dMood"><option value="">Not recorded</option><option>Calm and focused</option><option>Confident</option><option>Hesitant</option><option>Fearful</option><option>Overconfident</option><option>Frustrated</option><option>Tired</option></select></div>
+   <div class="field"><label for="dGrade">Execution grade</label><select id="dGrade"><option value="">Not rated</option><option>A — Followed plan</option><option>B — Minor deviation</option><option>C — Poor execution</option><option>D — Broke rules</option></select></div>
+   <div class="field full"><label for="dNotes">Daily notes / lesson learned</label><textarea id="dNotes" placeholder="Market behaviour, mistakes, observations, lesson for next session..."></textarea></div>
+   <div class="field full"><label>Chart screenshots</label><input type="file" id="screensInput" accept="image/*" multiple><small>Images are stored locally in this browser. Upload one or more screenshots for this date.</small><div class="screenshots" id="screenshots"></div></div>
+  </div>
+  <div class="form-actions"><button class="btn primary" id="saveDay">Save daily review</button></div>
+ </div>
+</dialog>
+
+<dialog class="dialog" id="settingsDialog">
+ <div class="dialog-inner">
+  <div class="dialog-head"><div><div class="eyebrow">Account settings</div><h2>Journal settings</h2><div class="section-sub">Set your starting balance and default trade sizing. Enter each trade’s final net P&amp;L from Exness history.</div></div><button class="btn close" id="closeSettings">✕</button></div>
+  <form id="settingsForm">
+   <div class="form-grid">
+    <div class="field"><label for="sCapital">Initial capital</label><input id="sCapital" type="number" step="0.01" required></div>
+    <div class="field"><label for="sCurrency">Currency code</label><select id="sCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>CAD</option><option>AUD</option><option>JPY</option></select></div>
+    <div class="field"><label for="sRisk">Default risk per trade</label><input id="sRisk" type="number" min="0" step="0.01" required></div>
+    <div class="field"><label for="sRR">Default reward / risk</label><input id="sRR" type="number" min="0" step="0.01" required></div>
+   </div>
+   <p class="settings-note">Capital tracking = initial capital + all saved trade P&L. Each month’s opening balance includes all P&L recorded before that month. Changing initial capital recalculates the equity history.</p>
+   <div class="form-actions"><button type="button" class="btn" id="cancelSettings">Cancel</button><button type="submit" class="btn primary">Save settings</button></div>
+  </form>
+ </div>
+</dialog>
+
+<dialog class="dialog image-dialog" id="imageDialog">
+ <div class="dialog-inner"><div class="dialog-head"><div><h2 id="imageTitle">Chart screenshot</h2></div><button class="btn close" id="closeImage">✕</button></div><img id="largeImage" alt="Uploaded chart screenshot"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const DB_KEY='local_trade_journal_dashboard_v1';
+const IMAGE_DB='local_trade_journal_images_v1';
+const $=id=>document.getElementById(id);
+const today=new Date();
+let viewMonth=new Date(today.getFullYear(),today.getMonth(),1);
+let selectedDate='';
+let editingTradeId=null;
+let dayDraft={};
+let currentImageUrls=[];
+let app={settings:{initialCapital:100,currency:'USD',defaultRisk:6,defaultRR:2.5,theme:'dark'},trades:[],days:{},boosters:[]};
+try{const saved=JSON.parse(localStorage.getItem(DB_KEY)||'null');if(saved&&saved.settings&&Array.isArray(saved.trades)&&saved.days)app={...app,...saved,settings:{...app.settings,...saved.settings},boosters:Array.isArray(saved.boosters)?saved.boosters:[]}}catch(e){}
+if(!Array.isArray(app.boosters))app.boosters=[];
+let activeView='dashboard';
+function persist(){try{localStorage.setItem(DB_KEY,JSON.stringify(app));return true}catch(e){console.error('Journal save failed',e);setTimeout(()=>toast('SAVE FAILED: browser storage may be full. Create a Full Backup immediately and free storage.'),0);return false}}
+function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2600)}
+function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function parseKey(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function money(v){const n=Number(v)||0;try{return new Intl.NumberFormat('en-US',{style:'currency',currency:app.settings.currency||'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}catch(e){return '$'+n.toFixed(2)}}
+function signedMoney(v){return `${v>0?'+':v<0?'−':''}${money(Math.abs(v))}`}
+function monthName(date){return date.toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+function tradesInMonth(date){const prefix=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-`;return app.trades.filter(t=>t.date.startsWith(prefix))}
+function statsForTrades(list){
+ const wins=list.filter(t=>t.result==='W'),losses=list.filter(t=>t.result==='L'),bes=list.filter(t=>t.result==='BE');
+ const pnl=list.reduce((s,t)=>s+(Number(t.pnl)||0),0);
+ const gp=list.reduce((s,t)=>s+Math.max(0,Number(t.pnl)||0),0),gl=list.reduce((s,t)=>s+Math.max(0,-(Number(t.pnl)||0)),0);
+ const accuracy=(wins.length+losses.length)?wins.length/(wins.length+losses.length)*100:null;
+ const avgWin=wins.length?wins.reduce((s,t)=>s+Math.max(0,Number(t.pnl)||0),0)/wins.length:0;
+ const avgLoss=losses.length?losses.reduce((s,t)=>s+Math.min(0,Number(t.pnl)||0),0)/losses.length:0;
+ return {wins:wins.length,losses:losses.length,bes:bes.length,total:list.length,pnl,gp,gl,accuracy,avgWin,avgLoss,pf:gl?gp/gl:(gp?'∞':'—')};
+}
+function monthStats(date){
+ const list=tradesInMonth(date).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
+ const s=statsForTrades(list);
+ const monthKey=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+ const start=`${monthKey}-01`;
+ const priorTrades=app.trades.filter(t=>t.date<start).reduce((v,t)=>v+(Number(t.pnl)||0),0);
+ const priorBooster=app.boosters.filter(b=>b.month<monthKey).reduce((v,b)=>v+boosterCalc(b).net,0);
+ const booster=monthBooster(monthKey),boosterNet=booster?boosterCalc(booster).net:0;
+ const masterPnl=s.pnl,combinedPnl=masterPnl+boosterNet;
+ const open=Number(app.settings.initialCapital||0)+priorTrades+priorBooster,close=open+combinedPnl;
+ let peak=open,bal=open,maxDD=0;
+ list.forEach(t=>{bal+=Number(t.pnl)||0;peak=Math.max(peak,bal);maxDD=Math.max(maxDD,peak-bal)});
+ bal+=boosterNet;peak=Math.max(peak,bal);maxDD=Math.max(maxDD,peak-bal);
+ return {...s,masterPnl,boosterNet,pnl:combinedPnl,open,close,maxDD,list};
+}
+function allTimeBalance(){return Number(app.settings.initialCapital||0)+app.trades.reduce((s,t)=>s+(Number(t.pnl)||0),0)+app.boosters.reduce((s,b)=>s+boosterCalc(b).net,0)}
+function weekStart(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function dayTrades(k){return app.trades.filter(t=>t.date===k)}
+function daySummary(k){const list=dayTrades(k);return {...statsForTrades(list),list}}
+function setValue(id,val){$(id).textContent=val}
+function theme(){document.body.classList.toggle('light',app.settings.theme==='light');$('themeBtn').textContent=app.settings.theme==='light'?'☾ Dark theme':'☀ Light theme'}
+function sortedTrades(list=app.trades){return list.slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0))}
+function actualR(t){const risk=Number(t.risk)||0;return risk>0?(Number(t.pnl)||0)/risk:null}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tableHtml(headers,rows){if(!rows.length)return '<div class="report-empty">No trades recorded for this period yet.</div>';return `<table class="report-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`}
+function pnlCell(v){const n=Number(v)||0;return `<span class="${n>0?'positive':n<0?'negative':''}">${esc(signedMoney(n))}</span>`}
+function safePF(v){return typeof v==='number'?v.toFixed(2):v}
+function extendedStats(list){
+ const s=statsForTrades(list),ordered=sortedTrades(list);let balance=Number(app.settings.initialCapital)||0,peak=balance,maxDD=0,maxDDPct=0;
+ let streakW=0,streakL=0,maxStreakW=0,maxStreakL=0,best=null,worst=null;
+ ordered.forEach(t=>{const pnl=Number(t.pnl)||0;balance+=pnl;peak=Math.max(peak,balance);const dd=peak-balance;maxDD=Math.max(maxDD,dd);if(peak>0)maxDDPct=Math.max(maxDDPct,dd/peak*100);
+  if(t.result==='W'){streakW++;streakL=0;maxStreakW=Math.max(maxStreakW,streakW)}else if(t.result==='L'){streakL++;streakW=0;maxStreakL=Math.max(maxStreakL,streakL)}else{streakW=0;streakL=0}
+  if(!best||pnl>Number(best.pnl))best=t;if(!worst||pnl<Number(worst.pnl))worst=t;
+ });
+ const riskTrades=ordered.filter(t=>(Number(t.risk)||0)>0),rValues=riskTrades.map(actualR).filter(v=>v!==null);
+ const tradingDays=new Set(ordered.map(t=>t.date)).size;
+ return {...s,expectancy:s.total?s.pnl/s.total:0,avgR:rValues.length?rValues.reduce((a,b)=>a+b,0)/rValues.length:null,
+  avgWinLossRatio:s.avgLoss!==0?s.avgWin/Math.abs(s.avgLoss):null,maxDD,maxDDPct,best,worst,maxStreakW,maxStreakL,
+  tradingDays,avgTradesDay:tradingDays?s.total/tradingDays:0,avgRisk:riskTrades.length?riskTrades.reduce((a,t)=>a+(Number(t.risk)||0),0)/riskTrades.length:0,
+  totalRisk:riskTrades.reduce((a,t)=>a+(Number(t.risk)||0),0),recovery:maxDD?s.pnl/maxDD:null};
+}
+
+function monthISO(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`}
+function monthBooster(m){return app.boosters.find(b=>b.month===m)}
+function boosterCalc(b){
+ const seed=Number(b.seed)||0,p1=Number(b.s1Plan)||1.3,a1=Number(b.s1Actual)||p1,p2=Number(b.s2Plan)||1.3,a2=Number(b.s2Actual)||p2;
+ let s1Start=seed,s1Profit=0,s1End=seed,s2Start=0,s2Profit=0,s2End=0,final=seed,status='Not attempted';
+ const o1=b.s1Outcome||'Pending',o2=b.s2Outcome||'Pending';
+ if(o1==='Win'){s1Profit=seed*a1;s1End=seed+s1Profit;s2Start=s1End;final=s1End;status='Step 1 passed';
+  if(o2==='Win'){s2Profit=s2Start*a2;s2End=s2Start+s2Profit;final=s2End;status='Passed — 2/2 wins'}
+  else if(o2==='Loss'){s2Profit=-s2Start;s2End=0;final=0;status='Failed — Step 2 loss'}
+  else if(o2==='Break-even'){s2Profit=0;s2End=s2Start;final=s2Start;status='Step 1 win · Step 2 BE'}
+  else status='In progress — Step 2 pending';
+ }else if(o1==='Loss'){s1Profit=-seed;s1End=0;final=0;status='Failed — Step 1 loss'}
+ else if(o1==='Break-even'){s1End=seed;final=seed;status='Step 1 BE — streak incomplete'}
+ else status=seed?'Not attempted / Step 1 pending':'No seed entered';
+ const fees=Number(b.fees)||0,net=final-seed-fees;
+ return{seed,p1,a1,p2,a2,s1Start,s1Profit,s1End,s2Start,s2Profit,s2End,final,fees,net,status,step2Allowed:o1==='Win'};
+}
+function allBoosterNet(){return app.boosters.reduce((sum,b)=>sum+boosterCalc(b).net,0)}
+function boosterMini(label,value,cls=''){return `<div class="booster-mini"><span>${esc(label)}</span><strong class="${cls}">${esc(value)}</strong></div>`}
+function readBoosterForm(){return{month:$('bMonth').value||monthISO(),seed:Number($('bSeed').value)||0,source:$('bSource').value,s1Plan:Number($('bS1Plan').value)||1.3,s1Outcome:$('bS1Outcome').value,s1Actual:Number($('bS1Actual').value)||Number($('bS1Plan').value)||1.3,s2Plan:Number($('bS2Plan').value)||1.3,s2Outcome:$('bS2Outcome').value,s2Actual:Number($('bS2Actual').value)||Number($('bS2Plan').value)||1.3,fees:Number($('bFees').value)||0,s1Symbol:$('bS1Symbol').value.trim(),s2Symbol:$('bS2Symbol').value.trim(),notes:$('bNotes').value.trim(),updatedAt:new Date().toISOString()}}
+function updateBoosterStep2(){if(!$('bS1Outcome'))return;const allowed=$('bS1Outcome').value==='Win';$('bS2Outcome').disabled=!allowed;$('bS2Actual').disabled=!allowed;$('bS2Plan').disabled=!allowed;if(!allowed)$('bS2Outcome').value='Pending'}
+function renderBoosterLive(){if(!$('boosterCalc'))return;updateBoosterStep2();const b=readBoosterForm(),c=boosterCalc(b),fmt=money;
+ $('boosterCalc').innerHTML=`<b>Live calculation</b><br>Step 1: ${fmt(c.s1Start)} full-pool risk → ${fmt(c.s1Profit)} result → ${fmt(c.s1End)} ending pool<br>Step 2: ${c.step2Allowed?`${fmt(c.s2Start)} full-pool risk → ${fmt(c.s2Profit)} result → ${fmt(c.s2End)} ending pool`:'Locked until Step 1 is a win'}<br><b>Final pool:</b> ${fmt(c.final)} · <b>Booster net:</b> <span class="${c.net>=0?'positive':'negative'}">${fmt(c.net)}</span> · <b>Status:</b> ${esc(c.status)}`;
+ $('boosterLive').innerHTML=`<div class="booster-step"><div class="stepname">Seed pool</div><div class="big">${fmt(c.seed)}</div><div class="mini">Starting booster capital</div></div><div class="booster-step" style="margin-top:9px"><div class="stepname">Step 1 · ${esc(b.s1Outcome)}</div><div class="big ${c.s1Profit>0?'positive':c.s1Profit<0?'negative':''}">${fmt(c.s1Profit)}</div><div class="mini">Full risk ${fmt(c.s1Start)} · Ending pool ${fmt(c.s1End)} · Actual RR ${b.s1Outcome==='Win'?c.a1.toFixed(2):'—'}</div></div><div class="booster-step" style="margin-top:9px"><div class="stepname">Step 2 · ${c.step2Allowed?esc(b.s2Outcome):'Locked'}</div><div class="big ${c.s2Profit>0?'positive':c.s2Profit<0?'negative':''}">${fmt(c.s2Profit)}</div><div class="mini">Full risk ${fmt(c.s2Start)} · Ending pool ${fmt(c.s2End)} · Actual RR ${b.s2Outcome==='Win'?c.a2.toFixed(2):'—'}</div></div><div class="booster-step" style="margin-top:9px"><div class="stepname">Final pool / net result</div><div class="big">${fmt(c.final)}</div><div class="mini">Net after seed and fees: ${fmt(c.net)} · ${esc(c.status)}</div></div>`;
+}
+function fillBoosterForm(b){$('bMonth').value=b.month;$('bSeed').value=b.seed??'';$('bSource').value=b.source||'Master profit transfer';$('bS1Plan').value=b.s1Plan??1.3;$('bS1Outcome').value=b.s1Outcome||'Pending';$('bS1Actual').value=b.s1Actual??b.s1Plan??1.3;$('bS2Plan').value=b.s2Plan??1.3;$('bS2Outcome').value=b.s2Outcome||'Pending';$('bS2Actual').value=b.s2Actual??b.s2Plan??1.3;$('bFees').value=b.fees??0;$('bS1Symbol').value=b.s1Symbol||'';$('bS2Symbol').value=b.s2Symbol||'';$('bNotes').value=b.notes||'';renderBoosterLive();$('boosterSlotStatus').textContent='Existing month slot — editing'}
+function resetBooster(){const m=$('bMonth').value||monthISO();$('bMonth').value=m;$('bSeed').value='';$('bSource').value='Master profit transfer';$('bS1Plan').value='1.3';$('bS1Outcome').value='Pending';$('bS1Actual').value='1.3';$('bS2Plan').value='1.3';$('bS2Outcome').value='Pending';$('bS2Actual').value='1.3';$('bFees').value='0';$('bS1Symbol').value='';$('bS2Symbol').value='';$('bNotes').value='';renderBooster();renderBoosterLive()}
+function renderBooster(){if(!$('boosterKpis'))return;const items=app.boosters.map(b=>({b,c:boosterCalc(b)}));const seed=items.reduce((a,x)=>a+x.c.seed,0),net=items.reduce((a,x)=>a+x.c.net,0),passes=items.filter(x=>x.c.status==='Passed — 2/2 wins').length,failed=items.filter(x=>x.c.status.startsWith('Failed')).length;
+ $('boosterKpis').innerHTML=[['Booster months',items.length,'One monthly slot'],['Total seed pools',money(seed),'Allocated booster capital'],['Booster net P&L',signedMoney(net),'Final pool − seed − fees'],['Passed streaks',`${passes} / ${items.length}`,`${failed} failed · ${items.length-passes-failed} pending / partial`]].map(([a,b,c])=>`<div class="panel metric"><div class="metric-label">${esc(a)}</div><div class="metric-value">${esc(b)}</div><div class="metric-foot">${esc(c)}</div></div>`).join('');
+ const month=$('bMonth').value||monthISO(),exists=monthBooster(month);$('boosterSlotStatus').textContent=exists?'Existing month slot — editing':'Monthly slot available';$('boosterSlotStatus').className='booster-status '+(exists?'pass':'');
+ const rows=items.sort((a,b)=>b.b.month.localeCompare(a.b.month)).map(({b,c})=>{const cls=c.status.includes('Passed')?'pass':c.status.includes('Failed')?'fail':'';return `<tr><td><b>${esc(b.month)}</b><div class="mini">${esc(b.source||'Master profit transfer')}</div></td><td>${money(c.seed)}</td><td>${esc(b.s1Outcome||'Pending')}<div class="mini">Planned 1:${Number(b.s1Plan||1.3).toFixed(2)} · Actual ${b.s1Outcome==='Win'?Number(b.s1Actual||b.s1Plan).toFixed(2):'—'}</div></td><td>${money(c.s1End)}<div class="mini">Step 1 P&amp;L ${signedMoney(c.s1Profit)}</div></td><td>${esc(b.s2Outcome||'Pending')}<div class="mini">Planned 1:${Number(b.s2Plan||1.3).toFixed(2)} · Actual ${b.s2Outcome==='Win'?Number(b.s2Actual||b.s2Plan).toFixed(2):'—'}</div></td><td>${money(c.s2End)}<div class="mini">Step 2 P&amp;L ${signedMoney(c.s2Profit)}</div></td><td><b>${money(c.final)}</b></td><td class="${c.net>=0?'positive':'negative'}"><b>${signedMoney(c.net)}</b></td><td><span class="booster-status ${cls}">${esc(c.status)}</span></td><td><button type="button" class="tiny-btn" data-edit-booster="${esc(b.month)}">Edit</button></td></tr>`}).join('');
+ $('boosterTable').innerHTML=rows?`<table><thead><tr><th>Month / source</th><th>Seed</th><th>Step 1</th><th>Step 1 end</th><th>Step 2</th><th>Step 2 end</th><th>Final pool</th><th>Booster net</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="nav-empty">No Monthly Booster records yet. Use the form above to enter this month’s one attempt.</div>';
+ const current=monthBooster(month),calc=current?boosterCalc(current):null,monthDate=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1),selectedStats=monthStats(monthDate);$('boosterAccounting').innerHTML=[boosterMini('Selected month master P&L',signedMoney(selectedStats.masterPnl),selectedStats.masterPnl>=0?'positive':'negative'),boosterMini('Selected booster net',calc?signedMoney(calc.net):money(0),calc&&calc.net<0?'negative':'positive'),boosterMini('Selected combined P&L',signedMoney(selectedStats.pnl),selectedStats.pnl>=0?'positive':'negative'),boosterMini('All-time combined balance',money(allTimeBalance()))].join('');
+ renderDashboardCombined();
+}
+function renderDashboardCombined(){if(!$('dashboardCombined'))return;const m=monthISO(),master=tradesInMonth(m).reduce((a,t)=>a+(Number(t.pnl)||0),0),b=monthBooster(m),bn=b?boosterCalc(b).net:0,combined=master+bn;$('dashboardCombined').innerHTML=[boosterMini('Master trade P&L',signedMoney(master),master>=0?'positive':'negative'),boosterMini('Booster net P&L',signedMoney(bn),bn>=0?'positive':'negative'),boosterMini('Combined monthly P&L',signedMoney(combined),combined>=0?'positive':'negative'),boosterMini('Booster slot',b?boosterCalc(b).status:'Available')].join('')}
+function renderBoosterMonthlyReport(){if(!$('boosterMonthlyReport'))return;const months=new Set([...app.trades.map(t=>t.date.slice(0,7)),...app.boosters.map(b=>b.month)]);months.add(monthISO(viewMonth));const keys=[...months].filter(Boolean).sort().reverse();const rows=keys.map(m=>{const master=tradesInMonth(m).reduce((a,t)=>a+(Number(t.pnl)||0),0),b=monthBooster(m),c=b?boosterCalc(b):null,bnet=c?c.net:0,combined=master+bnet;return `<tr><td>${esc(m)}</td><td>${pnlCell(master)}</td><td>${c?money(c.seed):'—'}</td><td>${c?money(c.final):'—'}</td><td>${c?pnlCell(c.net):'—'}</td><td>${pnlCell(combined)}</td><td>${c?esc(c.status):'No booster attempt'}</td></tr>`});$('boosterMonthlyReport').innerHTML=tableHtml(['Month','Master P&L','Booster seed','Final pool','Booster net','Combined P&L','Booster status'],rows)}
+function exportBoosterCSV(){const headers=['Month','Seed','Seed Source','Step 1 Planned RR','Step 1 Outcome','Step 1 Actual RR','Step 1 Start Pool','Step 1 Profit','Step 1 End Pool','Step 2 Planned RR','Step 2 Outcome','Step 2 Actual RR','Step 2 Start Pool','Step 2 Profit','Step 2 End Pool','Final Pool','Fees','Booster Net P&L','Status','Step 1 Instrument','Step 2 Instrument','Notes'];const rows=app.boosters.slice().sort((a,b)=>a.month.localeCompare(b.month)).map(b=>{const c=boosterCalc(b);return[b.month,c.seed,b.source,b.s1Plan,b.s1Outcome,b.s1Actual,c.s1Start,c.s1Profit,c.s1End,b.s2Plan,b.s2Outcome,b.s2Actual,c.s2Start,c.s2Profit,c.s2End,c.final,c.fees,c.net,c.status,b.s1Symbol,b.s2Symbol,b.notes]});const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadFile(new Blob([csv],{type:'text/csv;charset=utf-8'}),'trading-journal-booster-history.csv');toast('Booster CSV exported')}
+
+function renderOverallReport(){
+ const s=extendedStats(app.trades),initial=Number(app.settings.initialCapital)||0,boosterNet=allBoosterNet(),combinedNet=s.pnl+boosterNet,returnPct=initial?(combinedNet/initial*100):0;
+ const cards=[
+  ['Total trades',s.total,`${s.tradingDays} active trading days`],['Wins / Losses / BE',`${s.wins} / ${s.losses} / ${s.bes}`,`${s.wins+s.losses} decisive trades`],['Win rate',s.accuracy===null?'—':s.accuracy.toFixed(1)+'%', 'Break-even excluded'],
+  ['Master trade P&L',signedMoney(s.pnl),'Regular calendar trades only'],['Booster net P&L',signedMoney(boosterNet),'Final booster pool − seed − fees'],['Combined net P&L',signedMoney(combinedNet),`Overall return ${returnPct.toFixed(2)}%`],['Gross profit',money(s.gp),'Sum of positive trade results'],['Gross loss',money(s.gl),'Absolute sum of negative trade results'],
+  ['Profit factor',safePF(s.pf),'Gross profit ÷ gross loss'],['Expectancy / trade',signedMoney(s.expectancy),'Average net P&L per trade'],['Average realized R',s.avgR===null?'—':`${s.avgR.toFixed(2)}R`,'Net P&L ÷ risk amount'],
+  ['Average winner',money(s.avgWin),`${s.wins} winning trades`],['Average loser',money(Math.abs(s.avgLoss)),`${s.losses} losing trades`],['Avg win / avg loss',s.avgWinLossRatio===null?'—':s.avgWinLossRatio.toFixed(2),'Average size ratio'],
+  ['Largest win',s.best?signedMoney(s.best.pnl):'—',s.best?`${s.best.symbol} · ${s.best.date}`:'No trades yet'],['Largest loss',s.worst?signedMoney(s.worst.pnl):'—',s.worst?`${s.worst.symbol} · ${s.worst.date}`:'No trades yet'],
+  ['Max drawdown',money(s.maxDD),`${s.maxDDPct.toFixed(2)}% from peak`],['Max win / loss streak',`${s.maxStreakW}W / ${s.maxStreakL}L`,'Consecutive completed trades'],
+  ['Average trades / day',s.avgTradesDay.toFixed(2),`${s.tradingDays} trading days`],['Average risk / trade',money(s.avgRisk),`Total recorded risk ${money(s.totalRisk)}`],['Recovery factor',s.recovery===null?'—':s.recovery.toFixed(2),'Net profit ÷ max drawdown']
+ ];
+ $('overallCards').innerHTML=cards.map(([label,value,foot])=>`<div class="report-card"><span>${esc(label)}</span><strong class="${String(label).includes('P&L')?(s.pnl>0?'positive':s.pnl<0?'negative':''):''}">${esc(value)}</strong><small>${esc(foot)}</small></div>`).join('');
+}
+function weeklyRows(date){
+ const first=new Date(date.getFullYear(),date.getMonth(),1),last=new Date(date.getFullYear(),date.getMonth()+1,0);let monday=weekStart(first),rows=[];
+ while(monday<=last){const weekEnd=new Date(monday);weekEnd.setDate(weekEnd.getDate()+4);const list=app.trades.filter(t=>{const d=parseKey(t.date);return d>=monday&&d<new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+7)});const st=statsForTrades(list);
+  const label=`${monday.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${weekEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+  rows.push(`<tr><td>${esc(label)}</td><td>${st.total}</td><td>${st.wins} / ${st.losses} / ${st.bes}</td><td>${st.accuracy===null?'—':st.accuracy.toFixed(1)+'%'}</td><td>${money(st.gp)}</td><td>${money(st.gl)}</td><td>${pnlCell(st.pnl)}</td><td>${esc(safePF(st.pf))}</td></tr>`);monday.setDate(monday.getDate()+7);
+ }
+ return rows;
+}
+function groupedRows(keyFn){
+ const groups=new Map();app.trades.forEach(t=>{const name=keyFn(t)||'Not recorded';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(t)});
+ return [...groups.entries()].map(([name,list])=>({name,s:statsForTrades(list)})).sort((a,b)=>b.s.total-a.s.total||b.s.pnl-a.s.pnl).slice(0,15).map(({name,s})=>`<tr><td>${esc(name)}</td><td>${s.total}</td><td>${s.wins} / ${s.losses} / ${s.bes}</td><td>${s.accuracy===null?'—':s.accuracy.toFixed(1)+'%'}</td><td>${pnlCell(s.pnl)}</td><td>${esc(safePF(s.pf))}</td></tr>`);
+}
+function renderBreakdown(id,groupFn){const headers=['Category','Trades','W / L / BE','Win rate','Net P&L','PF'];$(id).innerHTML=tableHtml(headers,groupedRows(groupFn));}
+function renderWeeklyReport(){
+ const d=viewMonth;$('weeklyCaption').textContent=`Full Monday–Friday trading weeks intersecting ${monthName(d)}. A week that crosses a month boundary includes all trades in that Monday–Friday week.`;
+ $('weeklyReport').innerHTML=tableHtml(['Week (Mon–Fri)','Trades','W / L / BE','Win rate','Gross profit','Gross loss','Net P&L','PF'],weeklyRows(d));
+}
+function renderMonthlyHistory(){
+ const keys=new Set([...app.trades.map(t=>t.date.slice(0,7)),...app.boosters.map(b=>b.month)]);keys.add(`${viewMonth.getFullYear()}-${String(viewMonth.getMonth()+1).padStart(2,'0')}`);
+ const months=[...keys].sort().reverse();const rows=months.map(key=>{const [y,m]=key.split('-').map(Number),d=new Date(y,m-1,1),st=monthStats(d);const pct=st.open?(st.pnl/st.open*100):0;
+  return `<tr><td>${esc(monthName(d))}</td><td>${money(st.open)}</td><td>${money(st.close)}</td><td>${st.total}</td><td>${st.wins} / ${st.losses} / ${st.bes}</td><td>${st.accuracy===null?'—':st.accuracy.toFixed(1)+'%'}</td><td>${pnlCell(st.pnl)}</td><td>${pct.toFixed(2)}%</td><td>${esc(safePF(st.pf))}</td><td>${money(st.maxDD)}</td></tr>`;
+ });
+ $('monthlyHistory').innerHTML=tableHtml(['Month','Opening','Closing','Trades','W / L / BE','Win rate','Net P&L','Return','PF','Max DD'],rows);
+}
+function renderEquityCurve(){
+ const canvas=$('equityCurve');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,pad={l:66,r:18,t:18,b:32};ctx.clearRect(0,0,w,h);
+ const events=sortedTrades().map(t=>({date:t.date,createdAt:t.createdAt||0,pnl:Number(t.pnl)||0,label:'trade'}));
+ app.boosters.forEach(b=>{const [yy,mm]=b.month.split('-').map(Number),last=new Date(yy,mm,0).getDate();events.push({date:`${b.month}-${String(last).padStart(2,'0')}`,createdAt:Number.MAX_SAFE_INTEGER,pnl:boosterCalc(b).net,label:'booster'})});
+ events.sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
+ const values=[Number(app.settings.initialCapital)||0];let bal=values[0];events.forEach(e=>{bal+=e.pnl;values.push(bal)});
+ const min=Math.min(...values),max=Math.max(...values),range=(max-min)||Math.max(1,Math.abs(max)*.05),lo=min-range*.08,hi=max+range*.08;
+ const x=i=>pad.l+(values.length===1?0:i*(w-pad.l-pad.r)/(values.length-1)),y=v=>pad.t+(hi-v)*(h-pad.t-pad.b)/(hi-lo);
+ ctx.font='11px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line').trim();ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted').trim();
+ for(let i=0;i<5;i++){const v=hi-(hi-lo)*i/4,yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(money(v),pad.l-9,yy)}
+ if(values.length>1){ctx.beginPath();values.forEach((v,i)=>{if(i===0)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v))});ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--accent').trim();ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--accent').trim();values.forEach((v,i)=>{if(i===values.length-1||i===0){ctx.beginPath();ctx.arc(x(i),y(v),4,0,Math.PI*2);ctx.fill()}})}else{ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted').trim();ctx.textAlign='center';ctx.fillText('Add trades to build your equity curve',w/2,h/2)}
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted').trim();ctx.fillText('Start',pad.l,h-9);ctx.textAlign='right';ctx.fillText(events.length?events[events.length-1].date:'No trades yet',w-pad.r,h-9);
+ $('curveStart').textContent=`Starting capital: ${money(values[0])}`;$('curveEnd').textContent=`Current balance: ${money(values[values.length-1])}`;
+}
+function renderTradeLog(){
+ const q=($('tradeSearch')?.value||'').trim().toLowerCase();const list=sortedTrades().reverse().filter(t=>[t.date,t.symbol,t.side,t.setup,t.session,t.notes,t.mistake,t.ref].join(' ').toLowerCase().includes(q)).slice(0,100);
+ const rows=list.map(t=>{const r=actualR(t);return `<tr><td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td>${esc(t.side)}</td><td>${esc(t.setup||'—')}</td><td>${t.result==='W'?'Win':t.result==='L'?'Loss':'BE'}</td><td>${money(t.risk)}</td><td>${Number(t.rr||0).toFixed(2)}:1</td><td>${r===null?'—':r.toFixed(2)+'R'}</td><td>${pnlCell(t.pnl)}</td><td>${esc(t.session||'—')}</td><td>${esc(t.grade||'—')}</td><td>${esc(t.mistake||'—')}</td></tr>`});
+ $('tradeLog').innerHTML=tableHtml(['Date','Instrument','Side','Setup','Result','Risk','Planned R:R','Realized R','Net P&L','Session','Grade','Mistake'],rows);
+}
+function renderReports(){
+ $('reportScope').textContent=`Overall history: ${app.trades.length} manually recorded trade${app.trades.length===1?'':'s'} · Weekly report for ${monthName(viewMonth)}.`;
+ renderOverallReport();renderWeeklyReport();renderBreakdown('instrumentReport',t=>t.symbol||'Not recorded');renderBreakdown('setupReport',t=>t.setup||'Not recorded');renderBreakdown('sessionReport',t=>t.session||'Not recorded');renderBreakdown('directionReport',t=>t.side||'Not recorded');
+ const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];renderBreakdown('weekdayReport',t=>days[parseKey(t.date).getDay()]);renderMonthlyHistory();renderEquityCurve();renderTradeLog();renderBoosterMonthlyReport();
+}
+function render(){
+ theme();
+ const sdate=new Date();setValue('dateStamp',sdate.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ const ms=monthStats(viewMonth),thisMonth=monthName(viewMonth);
+ const all=allTimeBalance();
+ setValue('equity',money(all));$('equity').className='metric-value '+(all>=Number(app.settings.initialCapital)?'positive':'negative');
+ setValue('monthPnl',signedMoney(ms.pnl));$('monthPnl').className='metric-value '+(ms.pnl>0?'positive':ms.pnl<0?'negative':'');
+ setValue('monthReturn',`${ms.open?((ms.pnl/ms.open)*100).toFixed(2):'0.00'}% return · opening ${money(ms.open)}`);
+ setValue('monthWinrate',ms.accuracy===null?'—':`${ms.accuracy.toFixed(1)}%`);
+ setValue('monthWL',`${ms.wins} wins · ${ms.losses} losses`);
+ setValue('monthTrades',ms.total);setValue('monthBE',`${ms.bes} break-even`);
+ setValue('monthTitle',thisMonth);setValue('reportMonth',thisMonth);
+ renderCalendar();
+ renderMonthReport(ms);
+ renderBackupStatus();
+ renderBooster();
+ const prevDate=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1),ps=monthStats(prevDate);
+ setValue('prevMonthName',monthName(prevDate));setValue('pNet',signedMoney(ps.pnl));$('pNet').className=ps.pnl>0?'positive':ps.pnl<0?'negative':'';
+ setValue('pAccuracy',ps.accuracy===null?'—':`${ps.accuracy.toFixed(1)}%`);
+ setValue('pWL',`${ps.wins} / ${ps.losses}`);setValue('pTrades',ps.total);
+ renderReports();
+}
+function renderMonthReport(s){
+ setValue('mWins',s.wins);setValue('mLosses',s.losses);setValue('mAccuracy',s.accuracy===null?'—':`${s.accuracy.toFixed(1)}%`);
+ setValue('mTotal',s.total);setValue('mGrossProfit',money(s.gp));setValue('mGrossLoss',money(s.gl));
+ setValue('mOpen',money(s.open));setValue('mMasterNet',signedMoney(s.masterPnl));setValue('mBoosterNet',signedMoney(s.boosterNet));setValue('mNet',signedMoney(s.pnl));$('mNet').className=s.pnl>0?'positive':s.pnl<0?'negative':'';
+ setValue('mClose',money(s.close));setValue('mAvgWin',money(s.avgWin));setValue('mAvgLoss',money(s.avgLoss));
+ setValue('mPF',typeof s.pf==='number'?s.pf.toFixed(2):s.pf);setValue('mDD',money(s.maxDD));
+}
+function renderCalendar(){
+ const root=$('calendar');root.innerHTML='';
+ const y=viewMonth.getFullYear(),m=viewMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0);
+ let monday=weekStart(first);
+ while(monday<=last){
+  const dates=[];for(let c=0;c<5;c++){const d=new Date(monday);d.setDate(monday.getDate()+c);dates.push(d)}
+  const visible=dates.filter(d=>d.getMonth()===m);
+  if(visible.length){
+   const keys=visible.map(d=>dateKey(y,m,d.getDate()));
+   const weekList=app.trades.filter(t=>{const td=parseKey(t.date);return td>=monday&&td<new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+7)});
+   const ws=statsForTrades(weekList);
+   const row=document.createElement('div');row.className='week-row'+(ws.total&&ws.pnl>0?' profitable':ws.total&&ws.pnl<0?' unprofitable':'');
+   const meta=document.createElement('div');meta.className='week-meta';
+   const we=new Date(monday);we.setDate(we.getDate()+4);
+   const label=`Week · ${monday.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${we.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+   meta.innerHTML=`<span><strong>${label}</strong> · ${ws.wins}W / ${ws.losses}L${ws.bes?` / ${ws.bes} BE`:''}</span><span class="week-result ${ws.pnl>0?'positive':ws.pnl<0?'negative':''}">${ws.total?signedMoney(ws.pnl):'No trades'}</span>`;
+   row.appendChild(meta);
+   const days=document.createElement('div');days.className='day-grid';
+   dates.forEach(d=>{
+    if(d.getMonth()!==m){const blank=document.createElement('div');blank.className='day';blank.disabled=true;blank.setAttribute('aria-hidden','true');days.appendChild(blank);return}
+    const k=dateKey(y,m,d.getDate()),ds=daySummary(k),b=document.createElement('button');b.type='button';
+    b.className='day'+(ds.total&&ds.pnl>0?' profit':ds.total&&ds.pnl<0?' loss':'')+(k===dateKey(today.getFullYear(),today.getMonth(),today.getDate())?' today':'');
+    const mark=ds.total?(ds.wins&&ds.losses?'◐':ds.wins?'✓':ds.losses?'×':'•'):'';
+    b.innerHTML=`<span class="day-top"><span class="day-num">${d.getDate()}</span><span class="day-mark">${mark}</span></span><span class="day-pnl">${ds.total?signedMoney(ds.pnl):'＋ Add trade'}</span><span class="day-count">${ds.total?`${ds.total} trade${ds.total===1?'':'s'} · ${ds.wins}W ${ds.losses}L`:'No entry yet'}</span>`;
+    b.addEventListener('click',()=>openDay(k));days.appendChild(b);
+   });
+   row.appendChild(days);root.appendChild(row);
+  }
+  monday.setDate(monday.getDate()+7);
+ }
+}
+function openDay(k){
+ selectedDate=k;editingTradeId=null;dayDraft=JSON.parse(JSON.stringify(app.days[k]||{notes:'',mood:'',grade:'',screenshots:[]}));
+ const d=parseKey(k);setValue('dayTitle',d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}));
+ const ds=daySummary(k);setValue('daySub',`${ds.total} trade${ds.total===1?'':'s'} · ${ds.wins} wins · ${ds.losses} losses · ${signedMoney(ds.pnl)}`);
+ $('dMood').value=dayDraft.mood||'';$('dGrade').value=dayDraft.grade||'';$('dNotes').value=dayDraft.notes||'';
+ hideTradeForm();renderTradeList();renderScreenshots();$('dayDialog').showModal();
+}
+function renderTradeList(){
+ const root=$('tradeList');root.innerHTML='';const list=dayTrades(selectedDate).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+ if(!list.length){const e=document.createElement('div');e.className='empty-state';e.textContent='No trades recorded for this day yet. Add your first trade.';root.appendChild(e);return}
+ list.forEach(t=>{
+  const el=document.createElement('div');el.className='trade-item';
+  const main=document.createElement('div');main.className='trade-main';
+  const name=document.createElement('div');name.className='trade-name';name.textContent=`${t.symbol} · ${t.side} · ${t.result==='W'?'WIN':t.result==='L'?'LOSS':'BREAK-EVEN'}`;
+  const detail=document.createElement('div');detail.className='trade-detail';const realized=actualR(t);detail.textContent=`${t.setup||'No setup'}${t.session?' · '+t.session:''} · Risk ${money(t.risk)} · Planned ${t.rr}:1 · Realized ${realized===null?'—':realized.toFixed(2)+'R'}${t.mistake?' · '+t.mistake:''}`;
+  main.append(name,detail);
+  const end=document.createElement('div');end.className='trade-end';
+  const pnl=document.createElement('div');pnl.className='trade-pnl '+(t.pnl>0?'positive':t.pnl<0?'negative':'');pnl.textContent=signedMoney(t.pnl);
+  const tools=document.createElement('div');tools.className='trade-tools';
+  const edit=document.createElement('button');edit.className='tiny-btn';edit.textContent='Edit';edit.onclick=()=>showTradeForm(t.id);
+  const del=document.createElement('button');del.className='tiny-btn';del.textContent='Delete';del.onclick=()=>deleteTrade(t.id);
+  tools.append(edit,del);end.append(pnl,tools);el.append(main,end);root.appendChild(el);
+ });
+}
+function showTradeForm(id=null){
+ editingTradeId=id;const t=id?app.trades.find(x=>x.id===id):null;$('tradeFormWrap').hidden=false;
+ setValue('tradeFormTitle',t?'Edit trade':'New trade');
+ $('tSymbol').value=t?.symbol||'';$('tSide').value=t?.side||'Buy / Long';$('tSetup').value=t?.setup||'';
+ $('tResult').value=t?.result||'W';$('tEntry').value=t?.entry??'';$('tExit').value=t?.exit??'';$('tSL').value=t?.sl??'';$('tTP').value=t?.tp??'';
+ $('tRisk').value=t?.risk??app.settings.defaultRisk;$('tRR').value=t?.rr??app.settings.defaultRR;$('tPnl').value=t?.pnl??'';
+ $('tPnl').dataset.manual=t?.pnlManual?'1':'0';$('tSession').value=t?.session||'';$('tVolume').value=t?.volume??'';$('tRef').value=t?.ref||'';$('tGrade').value=t?.grade||'';$('tMistake').value=t?.mistake||'';$('tNotes').value=t?.notes||'';
+ $('saveTradeBtn').textContent=t?'Update trade':'Save trade';
+}
+function hideTradeForm(){$('tradeFormWrap').hidden=true;$('tradeForm').reset();editingTradeId=null}
+function autoPnl(result,risk,rr){const r=Number(risk)||0,m=Number(rr)||0;return result==='W'?r*m:result==='L'?-r:0}
+function updateAutoPnl(){if($('tPnl').dataset.manual!=='1')$('tPnl').value=autoPnl($('tResult').value,$('tRisk').value,$('tRR').value).toFixed(2)}
+function saveTrade(ev){
+ ev.preventDefault();const symbol=$('tSymbol').value.trim();if(!symbol){toast('Enter an instrument or pair.');return}
+ const id=editingTradeId||crypto.randomUUID();
+ const old=app.trades.find(t=>t.id===id);
+ const trade={id,date:selectedDate,symbol,side:$('tSide').value,setup:$('tSetup').value.trim(),result:$('tResult').value,
+  entry:$('tEntry').value,exit:$('tExit').value,sl:$('tSL').value,tp:$('tTP').value,
+  risk:Number($('tRisk').value)||0,rr:Number($('tRR').value)||0,pnl:Number($('tPnl').value)||0,pnlManual:$('tPnl').dataset.manual==='1',
+  session:$('tSession').value,volume:$('tVolume').value,ref:$('tRef').value.trim(),grade:$('tGrade').value,mistake:$('tMistake').value,notes:$('tNotes').value.trim(),createdAt:old?.createdAt||Date.now()};
+ if(old)app.trades=app.trades.map(t=>t.id===id?trade:t);else app.trades.push(trade);
+ persist();hideTradeForm();renderTradeList();render();setValue('daySub',`${daySummary(selectedDate).total} trades · ${daySummary(selectedDate).wins} wins · ${daySummary(selectedDate).losses} losses · ${signedMoney(daySummary(selectedDate).pnl)}`);
+ toast(old?'Trade updated':'Trade saved');
+}
+function deleteTrade(id){if(!confirm('Delete this trade record?'))return;app.trades=app.trades.filter(t=>t.id!==id);persist();renderTradeList();render();const s=daySummary(selectedDate);setValue('daySub',`${s.total} trades · ${s.wins} wins · ${s.losses} losses · ${signedMoney(s.pnl)}`);toast('Trade deleted')}
+function saveDay(){
+ dayDraft.mood=$('dMood').value;dayDraft.grade=$('dGrade').value;dayDraft.notes=$('dNotes').value;
+ app.days[selectedDate]=dayDraft;persist();render();toast('Daily review saved');
+}
+function openImageDB(){
+ return new Promise((resolve,reject)=>{const req=indexedDB.open(IMAGE_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('shots'))db.createObjectStore('shots',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+}
+async function imagePut(item){const db=await openImageDB();return new Promise((resolve,reject)=>{const tx=db.transaction('shots','readwrite');tx.objectStore('shots').put(item);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function imageGet(id){const db=await openImageDB();return new Promise((resolve,reject)=>{const req=db.transaction('shots').objectStore('shots').get(id);req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function imageDelete(id){const db=await openImageDB();return new Promise((resolve,reject)=>{const tx=db.transaction('shots','readwrite');tx.objectStore('shots').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+function clearPreviewUrls(){currentImageUrls.forEach(u=>URL.revokeObjectURL(u));currentImageUrls=[]}
+async function renderScreenshots(){
+ clearPreviewUrls();const root=$('screenshots');root.innerHTML='';
+ const ids=dayDraft.screenshots||[];
+ if(!ids.length){const note=document.createElement('span');note.className='empty-state';note.textContent='No screenshots uploaded for this day.';root.appendChild(note);return}
+ for(const id of ids){try{
+  const item=await imageGet(id);if(!item)continue;const url=URL.createObjectURL(item.blob);currentImageUrls.push(url);
+  const box=document.createElement('div');box.className='shot';
+  const img=document.createElement('img');img.src=url;img.alt=item.name;img.title='Click to view screenshot';img.onclick=()=>openImage(url,item.name);
+  const name=document.createElement('div');name.className='shot-name';name.textContent=item.name;
+  const rm=document.createElement('button');rm.className='shot-remove';rm.textContent='×';rm.title='Remove screenshot';rm.onclick=async()=>{await imageDelete(id);dayDraft.screenshots=dayDraft.screenshots.filter(x=>x!==id);app.days[selectedDate]=dayDraft;persist();renderScreenshots();toast('Screenshot removed')};
+  box.append(img,name,rm);root.appendChild(box);
+ }catch(e){console.error(e)}}
+}
+async function uploadScreens(files){
+ for(const file of files){if(!file.type.startsWith('image/'))continue;try{const id=crypto.randomUUID();await imagePut({id,name:file.name,blob:file,type:file.type||'application/octet-stream',size:file.size,addedAt:Date.now()});dayDraft.screenshots=dayDraft.screenshots||[];dayDraft.screenshots.push(id)}catch(e){toast('Could not save image. Browser storage may be full.');console.error(e)}}
+ app.days[selectedDate]=dayDraft;persist();renderScreenshots();toast('Chart screenshot saved locally');
+}
+function openImage(url,name){$('imageTitle').textContent=name;$('largeImage').src=url;$('imageDialog').showModal()}
+function closeImage(){ $('imageDialog').close();$('largeImage').src='' }
+function openSettings(){$('sCapital').value=app.settings.initialCapital;$('sCurrency').value=app.settings.currency||'USD';$('sRisk').value=app.settings.defaultRisk;$('sRR').value=app.settings.defaultRR;$('settingsDialog').showModal()}
+function saveSettings(e){e.preventDefault();app.settings.initialCapital=Number($('sCapital').value)||0;app.settings.currency=$('sCurrency').value;app.settings.defaultRisk=Number($('sRisk').value)||0;app.settings.defaultRR=Number($('sRR').value)||0;persist();$('settingsDialog').close();render();toast('Settings saved')}
+function monthShift(n){viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+n,1);render()}
+function exportCSV(){
+ const headers=['Date','Instrument','Direction','Setup','Result','Risk','Planned RR','Realized R','Net P&L','Entry','Stop Loss','Take Profit','Exit','Session','Volume','Exness Reference','Execution Grade','Mistake','Trade Notes'];
+ const rows=sortedTrades().map(t=>[t.date,t.symbol,t.side,t.setup,t.result,t.risk,t.rr,actualR(t)??'',t.pnl,t.entry,t.sl,t.tp,t.exit,t.session,t.volume,t.ref,t.grade,t.mistake,t.notes]);
+ const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ downloadFile(new Blob([csv],{type:'text/csv;charset=utf-8'}),'trading-journal-trades.csv');
+ toast('Trade CSV exported. Use Full Backup for complete recovery.');
+}
+function downloadFile(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||new Error('Could not read screenshot'));r.readAsDataURL(blob)})}
+function dataURLToBlob(data){return fetch(data).then(r=>{if(!r.ok)throw new Error('Invalid image data');return r.blob()})}
+async function sha256Blob(blob){
+ if(!globalThis.crypto?.subtle)return null;
+ const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function gzipBlob(blob){
+ if(typeof CompressionStream==='undefined')return null;
+ const stream=blob.stream().pipeThrough(new CompressionStream('gzip'));
+ return await new Response(stream).blob();
+}
+async function readBackupFile(file){
+ const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
+ const isGzip=bytes.length>2&&bytes[0]===0x1f&&bytes[1]===0x8b;
+ if(isGzip){
+  if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open compressed backups. Use the latest Chrome or Edge, or open an uncompressed .json backup.');
+  const stream=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).text();
+ }
+ return new TextDecoder().decode(buffer);
+}
+function screenshotIdsFrom(data){return [...new Set(Object.values(data.days||{}).flatMap(d=>Array.isArray(d?.screenshots)?d.screenshots:[]))]}
+async function backup(){
+ const button=$('backupBtn');
+ try{
+  button.disabled=true;$('backupBtnPanel').disabled=true;button.textContent='Preparing…';
+  const ids=screenshotIdsFrom(app),images=[];let imageBytes=0;
+  for(let i=0;i<ids.length;i++){
+   const item=await imageGet(ids[i]);
+   if(!item||!item.blob)throw new Error(`A screenshot referenced by the journal is missing (ID: ${ids[i]}). No backup was created; restore from an older backup if available.`);
+   const data=await blobToDataURL(item.blob),sha256=await sha256Blob(item.blob);
+   imageBytes+=item.blob.size||0;
+   images.push({id:item.id,name:item.name||'screenshot',type:item.blob.type||item.type||'application/octet-stream',size:item.blob.size||item.size||0,addedAt:item.addedAt||0,sha256,data});
+   button.textContent=`Packing ${i+1}/${ids.length}…`;
+  }
+  const createdAt=new Date().toISOString();
+  const appCopy=JSON.parse(JSON.stringify(app));
+  appCopy.settings.lastFullBackupAt=createdAt;
+  const payload={
+   format:'trading-journal-portable-backup',version:2,createdAt,
+   manifest:{tradeCount:app.trades.length,dayCount:Object.keys(app.days||{}).length,screenshotCount:images.length,screenshotBytes:imageBytes,boosterCount:(app.boosters||[]).length,includes:['trades','daily reviews','settings','screenshots','monthly booster history']},
+   app:appCopy,images
+  };
+  const jsonBlob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const compressed=await gzipBlob(jsonBlob);
+  const output=compressed||jsonBlob;
+  const stamp=createdAt.replace(/[:.]/g,'-');
+  downloadFile(output,`trading-journal-full-backup-${stamp}.${compressed?'tjbackup':'json'}`);
+  app.settings.lastFullBackupAt=createdAt;persist();renderBackupStatus();
+  toast(`Full backup ready · ${app.trades.length} trades · ${images.length} screenshots`);
+ }catch(e){alert('Full backup could not be completed: '+e.message);console.error(e)}
+ finally{button.disabled=false;$('backupBtnPanel').disabled=false;button.textContent='↓ Full Backup'}
+}
+
+function normalizeV2Payload(p,legacyImages=[]){
+ const settings=p.settings||{},images=(p.screenshots||legacyImages||[]).map(im=>({id:im.id||crypto.randomUUID(),name:im.name||'chart-screenshot',type:im.type||'image/png',addedAt:im.addedAt||Date.parse(im.createdAt)||Date.now(),data:im.dataUrl||im.data||''})).filter(im=>im.data.startsWith('data:'));
+ const imageIds=new Set(images.map(im=>im.id)),days={};
+ Object.entries(p.reviews||p.dailyReviews||{}).forEach(([date,r])=>{days[date]={mood:r.mood||'',grade:r.grade||'',notes:r.notes||'',rule:r.rule||'',screenshots:[],updatedAt:r.updatedAt||Date.now()}});
+ const trades=(p.trades||[]).map((t,i)=>{
+  const date=t.date||t.tradeDate||new Date().toISOString().slice(0,10),pnl=Number(t.pnl??t.profit??0)||0;
+  const result=t.result==='Win'||t.result==='W'||pnl>0?'W':t.result==='Loss'||t.result==='L'||pnl<0?'L':'BE';
+  const d=days[date]||{mood:'',grade:'',notes:'',screenshots:[]};
+  (Array.isArray(t.images)?t.images:[]).forEach(id=>{if(imageIds.has(id)&&!d.screenshots.includes(id))d.screenshots.push(id)});days[date]=d;
+  return{id:t.id||crypto.randomUUID(),date,symbol:t.symbol||t.pair||t.instrument||'',side:(t.side==='Buy'?'Buy / Long':t.side==='Sell'?'Sell / Short':t.side||'Buy / Long'),setup:t.setup||t.strategy||'',result,entry:t.entry??t.entryPrice??'',exit:t.exit??t.exitPrice??'',sl:t.sl??t.stopLoss??'',tp:t.tp??t.takeProfit??'',risk:Number(t.risk??t.riskAmount)||0,rr:Number(t.plannedRR??t.rr)||0,pnl,pnlManual:true,session:t.session==='Overlap'?'London / New York overlap':t.session||'',volume:t.lots??t.volume??'',ref:t.ref||t.ticket||'',grade:t.grade||t.executionGrade||'',mistake:t.mistake||'',notes:t.notes||t.analysis||'',mood:t.mood||'',createdAt:Date.parse(t.updatedAt)||Date.now()};
+ });
+ // Preserve even unlinked screenshots by putting them into a dated daily record.
+ for(const im of images){const used=Object.values(days).some(d=>(d.screenshots||[]).includes(im.id));if(!used){const date=Number.isFinite(im.addedAt)?new Date(im.addedAt).toISOString().slice(0,10):new Date().toISOString().slice(0,10);const d=days[date]||{mood:'',grade:'',notes:'',screenshots:[]};d.screenshots.push(im.id);days[date]=d}}
+ const appData={settings:{initialCapital:Number(settings.initialCapital)||500,currency:settings.currency||'USD',defaultRisk:Number(settings.defaultRisk)||6,defaultRR:Number(settings.defaultRR)||2.5,theme:p.theme||'dark',...settings},trades,days,boosters:(p.boosters||p.boosterMonths||[]).map(b=>({...b,month:b.month||b.date?.slice(0,7),seed:Number(b.seed??b.startPool)||0})).filter(b=>b.month)};
+ return{format:'trading-journal-portable-backup',version:2,createdAt:p.exportedAt||new Date().toISOString(),manifest:{tradeCount:trades.length,dayCount:Object.keys(days).length,screenshotCount:images.length,boosterCount:appData.boosters.length},app:appData,images};
+}
+async function readV2LocalImages(){
+ return new Promise(resolve=>{try{const req=indexedDB.open('fxkg_journal_images_v2',1);req.onerror=()=>resolve([]);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('screenshots'))db.createObjectStore('screenshots',{keyPath:'id'})};req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('screenshots')){db.close();resolve([]);return}const q=db.transaction('screenshots','readonly').objectStore('screenshots').getAll();q.onsuccess=()=>{db.close();resolve(q.result||[])};q.onerror=()=>{db.close();resolve([])}}}catch(e){resolve([])}})
+}
+async function migrateV2LocalData(){
+ const marker='local_trade_journal_v2_data_migrated';if(localStorage.getItem(marker)==='1')return;
+ const raw=localStorage.getItem('fxkg_manual_journal_booster_v2');if(!raw)return;
+ try{
+  const source=JSON.parse(raw),legacyImages=await readV2LocalImages(),portable=normalizeV2Payload({...source,screenshots:source.screenshots||legacyImages},legacyImages),incoming=portable.app;
+  const emptyCurrent=!app.trades.length&&!Object.keys(app.days||{}).length&&!app.boosters.length;
+  if(emptyCurrent)app.settings={...app.settings,...incoming.settings};
+  const ids=new Set(app.trades.map(t=>t.id));for(const t of incoming.trades)if(!ids.has(t.id)){app.trades.push(t);ids.add(t.id)}
+  for(const [date,d] of Object.entries(incoming.days||{})){
+   const old=app.days[date]||{notes:'',mood:'',grade:'',screenshots:[]};
+   app.days[date]={...d,...old,mood:old.mood||d.mood||'',grade:old.grade||d.grade||'',notes:old.notes||d.notes||'',screenshots:[...new Set([...(old.screenshots||[]),...(d.screenshots||[])])]};
+  }
+  for(const b of incoming.boosters||[])if(!app.boosters.some(x=>x.month===b.month))app.boosters.push(b);
+  const linked=screenshotIdsFrom(app),imageMap=new Map(portable.images.map(im=>[im.id,im]));
+  for(const id of linked){const im=imageMap.get(id);if(!im)continue;try{const blob=await dataURLToBlob(im.data);await imagePut({id:im.id,name:im.name,blob,type:blob.type||im.type,size:blob.size,addedAt:im.addedAt||Date.now()})}catch(e){console.warn('Legacy screenshot migration failed',id,e);throw new Error(`Could not copy legacy screenshot ${id}. Original version data was not deleted.`)}}
+  const savedOk=persist();if(!savedOk)throw new Error('Could not safely save the migrated journal to this browser. The original Booster Edition data is untouched; export its Full Backup and import it manually.');localStorage.setItem(marker,'1');toast(`Previous Booster Edition data imported · ${incoming.trades.length} trades · ${incoming.boosters.length} booster months · ${linked.length} linked screenshots`);
+ }catch(e){console.error('Previous Booster Edition migration failed',e);toast('Previous version migration could not complete. Use its Full Backup and import it from Backup & Restore.')}
+}
+function fnv1a(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return('00000000'+(h>>>0).toString(16)).slice(-8)}
+
+function validateBackup(payload){
+ const legacy=payload?.format==='local-trading-journal-backup'&&payload?.version===1;
+ const current=payload?.format==='trading-journal-portable-backup'&&payload?.version===2;
+ if(!legacy&&!current)throw new Error('Unsupported or invalid backup file. Select a Trading Journal Full Backup (.tjbackup or .json).');
+ if(!payload.app||!Array.isArray(payload.app.trades)||!payload.app.settings||!payload.app.days||typeof payload.app.days!=='object')throw new Error('The backup is incomplete: trades, settings or daily records are missing.');
+ if(!Array.isArray(payload.images))throw new Error('The backup image section is missing.');
+ const imageIds=new Set();
+ for(const im of payload.images){if(!im||typeof im.id!=='string'||!im.id||typeof im.data!=='string'||!im.data.startsWith('data:'))throw new Error('A screenshot record in this backup is invalid.');if(imageIds.has(im.id))throw new Error('The backup contains duplicate screenshot IDs.');imageIds.add(im.id)}
+ if(!Array.isArray(payload.app.boosters))payload.app.boosters=[];
+ const required=screenshotIdsFrom(payload.app);
+ const missing=required.filter(id=>!imageIds.has(id));
+ if(missing.length)throw new Error(`${missing.length} screenshot(s) referenced by the journal are missing from the backup. The restore was stopped to avoid a partial recovery.`);
+ return {legacy,current,required};
+}
+async function replaceAllImages(items){
+ const db=await openImageDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('shots','readwrite'),store=tx.objectStore('shots');
+  store.clear();
+  for(const item of items)store.put(item);
+  tx.oncomplete=()=>{db.close();resolve()};
+  tx.onerror=()=>{const e=tx.error;db.close();reject(e||new Error('Could not restore screenshot storage'))};
+  tx.onabort=()=>{const e=tx.error;db.close();reject(e||new Error('Screenshot restore was cancelled'))};
+ });
+}
+async function importBackup(file){
+ try{
+  const raw=await readBackupFile(file);let payload=JSON.parse(raw);if(payload?.format==='TJBACKUP'&&payload.payload){const actual=fnv1a(JSON.stringify(payload.payload));if(payload.checksum&&actual!==payload.checksum)throw new Error('Previous Booster Edition backup checksum failed. The file may be damaged.');payload=normalizeV2Payload(payload.payload)}const info=validateBackup(payload);
+  const tradeCount=payload.app.trades.length,shotCount=payload.images.length,dayCount=Object.keys(payload.app.days).length,boosterCount=(payload.app.boosters||[]).length;
+  const ok=confirm(`RESTORE COMPLETE JOURNAL?\n\nBackup contains:\n• ${tradeCount} trades\n• ${dayCount} daily records\n• ${shotCount} screenshots\n• ${boosterCount} monthly Booster records\n\nThis will REPLACE the journal currently open in this browser, including its settings and screenshots.\n\nChoose Cancel if you need to create a Full Backup of the current journal first.`);
+  if(!ok)return;
+  const stagedImages=[];
+  for(let i=0;i<payload.images.length;i++){
+   const im=payload.images[i],blob=await dataURLToBlob(im.data);
+   if(im.size&&blob.size!==im.size)throw new Error(`Screenshot size check failed for ${im.name||im.id}. Restore stopped.`);
+   if(im.sha256){const actual=await sha256Blob(blob);if(actual&&actual!==im.sha256)throw new Error(`Screenshot integrity check failed for ${im.name||im.id}. Restore stopped.`)}
+   stagedImages.push({id:im.id,name:im.name||'screenshot',blob,type:blob.type||im.type||'application/octet-stream',size:blob.size,addedAt:im.addedAt||0});
+  }
+  // Preflight localStorage before changing either store.
+  const newAppJSON=JSON.stringify(payload.app),oldAppJSON=localStorage.getItem(DB_KEY);
+  const testKey=DB_KEY+'_restore_test';localStorage.setItem(testKey,'ok');localStorage.removeItem(testKey);
+  localStorage.setItem(DB_KEY,newAppJSON);
+  try{await replaceAllImages(stagedImages)}catch(imageError){if(oldAppJSON===null)localStorage.removeItem(DB_KEY);else localStorage.setItem(DB_KEY,oldAppJSON);throw imageError}
+  app=payload.app;render();renderBackupStatus();
+  toast(`Journal restored exactly · ${tradeCount} trades · ${boosterCount} booster months · ${shotCount} screenshots`);
+ }catch(e){alert('Restore failed. Your current journal has been kept where possible.\n\n'+e.message);console.error(e)}
+}
+function renderBackupStatus(){
+ const state=$('backupState'),details=$('backupDetails');if(!state||!details)return;
+ const last=app.settings.lastFullBackupAt;
+ const tradeCount=app.trades.length,dayCount=Object.keys(app.days||{}).length,shotCount=screenshotIdsFrom(app).length;
+ if(last){const d=new Date(last),age=(Date.now()-d.getTime())/86400000;state.textContent=`Last full backup: ${d.toLocaleString()}`;state.className='backup-state '+(age>7?'warn':'good');if(age>7)state.textContent+=' · overdue';}
+ else{state.textContent='No full backup recorded yet';state.className='backup-state warn'}
+ details.textContent=`${tradeCount} trades · ${dayCount} daily records · ${shotCount} linked screenshots · ${(app.boosters||[]).length} booster months. Full Backup bundles all of them into one portable recovery file.`;
+ if($('backupTradeCount'))setValue('backupTradeCount',tradeCount);if($('backupBoosterCount'))setValue('backupBoosterCount',(app.boosters||[]).length);if($('backupDayCount'))setValue('backupDayCount',dayCount);if($('backupShotCount'))setValue('backupShotCount',shotCount);
+}
+async function requestPersistentStorage(){
+ try{
+  if(navigator.storage?.persist){let persistent=await navigator.storage.persisted();if(!persistent)persistent=await navigator.storage.persist();
+   if(persistent)$('storageDetails').textContent='Browser persistent-storage protection is enabled on this device. Still create off-device backups: this does not protect against deleting browser data or losing the device.';
+   else $('storageDetails').textContent='Browser storage is still device-specific and may be cleared. Create a Full Backup and keep a copy in cloud-synced storage.';
+  }
+  if(navigator.storage?.estimate){const e=await navigator.storage.estimate();const used=e.usage?`${(e.usage/1048576).toFixed(1)} MB used`:'';if(used)$('storageDetails').textContent+=' '+used+' browser storage in use.'}
+ }catch(e){console.warn('Storage protection status unavailable',e)}
+}
+
+function setView(name){activeView=name;document.querySelectorAll('.app-view').forEach(el=>el.classList.toggle('active',el.id===`view-${name}`));document.querySelectorAll('#appNav [data-view]').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===name));if(name==='trades')renderTradeLog();if(name==='booster')renderBooster();if(name==='reports')renderReports();if(name==='backup')renderBackupStatus();window.scrollTo({top:0,behavior:'smooth'})}
+
+document.querySelectorAll('#appNav [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
+$('prevMonth').onclick=()=>monthShift(-1);$('nextMonth').onclick=()=>monthShift(1);$('thisMonth').onclick=()=>{viewMonth=new Date(today.getFullYear(),today.getMonth(),1);render()};
+$('themeBtn').onclick=()=>{app.settings.theme=app.settings.theme==='light'?'dark':'light';persist();theme()};
+$('settingsBtn').onclick=openSettings;$('closeSettings').onclick=()=> $('settingsDialog').close();$('cancelSettings').onclick=()=> $('settingsDialog').close();$('settingsForm').onsubmit=saveSettings;
+$('newTradeBtn').onclick=()=>showTradeForm();$('cancelTrade').onclick=hideTradeForm;$('tradeForm').onsubmit=saveTrade;
+$('tPnl').addEventListener('input',()=>{$('tPnl').dataset.manual='1';$('pnlHint').textContent='Copied Exness P&L is saved as the final result; reports calculate realized R from your risk.'});
+$('closeDay').onclick=()=>{$('dayDialog').close();clearPreviewUrls()};$('saveDay').onclick=saveDay;
+$('screensInput').addEventListener('change',e=>{if(e.target.files?.length)uploadScreens([...e.target.files]);e.target.value=''});
+$('closeImage').onclick=closeImage;$('imageDialog').addEventListener('close',()=>{$('largeImage').src=''});
+$('tradeSearch').addEventListener('input',renderTradeLog);$('csvBtn').onclick=exportCSV;$('backupBtn').onclick=backup;$('backupBtnPanel').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();$('importBtnPanel').onclick=()=>$('importFile').click();$('importFile').onchange=e=>{if(e.target.files?.[0])importBackup(e.target.files[0]);e.target.value=''};
+// Booster form: one saved record per month, with a locked second step unless step one wins.
+$('bMonth').value=monthISO();
+['bMonth','bSeed','bS1Plan','bS1Actual','bS2Plan','bS2Actual','bFees','bS1Symbol','bS2Symbol','bNotes'].forEach(id=>$(id).addEventListener('input',renderBoosterLive));
+$('bS1Outcome').addEventListener('change',()=>{updateBoosterStep2();renderBoosterLive()});
+$('boosterForm').addEventListener('submit',e=>{e.preventDefault();const b=readBoosterForm();if(!b.month){toast('Select the booster month');return}if(b.s1Outcome!=='Win'&&b.s2Outcome!=='Pending'){toast('Step 2 is only available after Step 1 is a win');return}const existing=monthBooster(b.month);if(existing&&!confirm(`A booster record already exists for ${b.month}. Update that same monthly slot?`))return;if(existing)app.boosters=app.boosters.map(x=>x.month===b.month?b:x);else app.boosters.push(b);persist();render();toast('Monthly Booster record saved')});
+$('clearBoosterForm').addEventListener('click',resetBooster);
+$('bMonth').addEventListener('change',()=>{const m=$('bMonth').value,existing=monthBooster(m);if(existing)fillBoosterForm(existing);else{resetBooster();$('bMonth').value=m}renderBooster()});
+$('boosterTable').addEventListener('click',e=>{const btn=e.target.closest('[data-edit-booster]');if(btn){const b=monthBooster(btn.dataset.editBooster);if(b)fillBoosterForm(b)}});
+$('exportBoosterCsv').addEventListener('click',exportBoosterCSV);
+$('tradesCsvBtn').addEventListener('click',exportCSV);
+migrateV2LocalData().finally(()=>{render();renderBackupStatus();requestPersistentStorage()});
+})();
+</script>
+</body>
+</html>
